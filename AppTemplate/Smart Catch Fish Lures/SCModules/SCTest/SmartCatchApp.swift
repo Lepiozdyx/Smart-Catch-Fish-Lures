@@ -103,15 +103,6 @@ final class SmartCatchViewModel: ObservableObject {
 
     init() {
         load()
-
-        if lures.isEmpty {
-            lures = [
-                Lure(name: "Acid Vibrotail", color: "Chartreuse", category: .silicone, weightGrams: 18),
-                Lure(name: "Silver Spoon", color: "Silver", category: .spoons, weightGrams: 12),
-                Lure(name: "Rainbow Wobbler", color: "Rainbow", category: .wobblers, weightGrams: 15),
-                Lure(name: "Black Silicone", color: "Black", category: .silicone, weightGrams: 10)
-            ]
-        }
     }
 
     // MARK: Add
@@ -1240,7 +1231,9 @@ struct SimpleBarChart: View {
 
 struct ProfileView: View {
     @ObservedObject var viewModel: SmartCatchViewModel
-
+    @AppStorage("username") var username: String = "User"
+    @State var changeName = false
+    
     var body: some View {
         NavigationStack {
             ZStack {
@@ -1253,9 +1246,20 @@ struct ProfileView: View {
                                 .font(.system(size: 90))
                                 .foregroundColor(.tabAccent)
 
-                            Text("Angler Pro")
-                                .font(.system(size: 30, weight: .bold))
-                                .foregroundStyle(.white)
+                            if changeName {
+                                TextField("Username", text: $username)
+                                    .font(.system(size: 30, weight: .bold))
+                                    .foregroundStyle(.white)
+                                    .padding(.leading, 8)
+                                    .background(Color.white.opacity(0.08))
+                                    .clipShape(RoundedRectangle(cornerRadius: 18))
+                            } else {
+                                Text("\(username)")
+                                    .font(.system(size: 30, weight: .bold))
+                                    .foregroundStyle(.white)
+                                    .frame(maxWidth: .infinity, alignment: .center)
+                            }
+                            
                             
                             Text("Master Fisher")
                                 .font(.system(size: 14, weight: .semibold))
@@ -1270,6 +1274,25 @@ struct ProfileView: View {
 
                             Text("Level \(max(1, viewModel.totalCatches / 5 + 1))")
                                 .foregroundStyle(.white)
+                            
+                            Button {
+                                changeName.toggle()
+                            } label: {
+                                HStack {
+                                    Image(systemName: "square.and.pencil")
+                                        .resizable()
+                                        .scaledToFit()
+                                        .frame(height: 16)
+                                    
+                                    Text(changeName ? "Save Profile" : "Edit Profile")
+                                        .font(.system(size: 14, weight: .semibold))
+                                }
+                                .foregroundStyle(.white)
+                                .padding(.horizontal, 25)
+                                .padding(.vertical, 8)
+                                .background(Color.white.opacity(0.08))
+                                .clipShape(RoundedRectangle(cornerRadius: 18))
+                            }
                         }
                         .padding()
 
